@@ -1,6 +1,8 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useAppSelector } from "./redux/hooks";
+import { useAppDispatch, useAppSelector } from "./redux/hooks";
+import { closeLoginModal } from "./redux/userSlice";
+import LoginModal from "./components/LoginModal";
 
 // pages
 import Home from "./pages/Home";
@@ -35,7 +37,8 @@ export const serverUrl: string =
     : "https://virtual-classes-6.onrender.com");
 
 const App: React.FC = () => {
-  const { userData } = useAppSelector((state) => state.user);
+  const dispatch = useAppDispatch();
+  const { userData, isLoginModalOpen } = useAppSelector((state) => state.user);
 
   // custom hooks
   getCurrentUser();
@@ -43,7 +46,12 @@ const App: React.FC = () => {
   useGetCourseData();
 
   return (
-    <Routes>
+    <>
+      <LoginModal
+        isOpen={isLoginModalOpen}
+        onClose={() => dispatch(closeLoginModal())}
+      />
+      <Routes>
       {/* public */}
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
@@ -145,6 +153,7 @@ const App: React.FC = () => {
         }
       />
     </Routes>
+    </>
   );
 };
 

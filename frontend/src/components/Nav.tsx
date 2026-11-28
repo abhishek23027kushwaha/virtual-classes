@@ -7,7 +7,7 @@ import { serverUrl } from "../App.jsx";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
-import { setUserData } from "../redux/userSlice";
+import { openLoginModal, setUserData } from "../redux/userSlice";
 import type { ApiErrorResponse } from "../types";
 
 function Nav() {
@@ -83,7 +83,7 @@ function Nav() {
           {!userData && (
             <span
               className="px-[20px] py-[10px] border-2 border-white text-white rounded-[10px] text-[18px] font-light cursor-pointer bg-[#000000d5] "
-              onClick={() => navigate("/login")}
+              onClick={() => dispatch(openLoginModal())}
             >
               Login
             </span>
@@ -176,7 +176,10 @@ function Nav() {
         {!userData ? (
           <span
             className="flex items-center justify-center gap-2 text-[18px] text-white border-[2px] border-[#fdfbfb7a] bg-[#000000d5] rounded-lg px-[80px] py-[20px]"
-            onClick={() => navigate("/login")}
+            onClick={() => {
+              setShowHam(false);
+              dispatch(openLoginModal());
+            }}
           >
             Login
           </span>

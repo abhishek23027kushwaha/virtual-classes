@@ -1,9 +1,12 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import logo from "../assets/logo.jpg"; // replace with actual path
+import { useAppDispatch } from "../redux/hooks";
+import { openLoginModal } from "../redux/userSlice";
 
 const Footer: React.FC = () => {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
   return (
     <footer className="bg-black text-gray-300 py-10 px-6">
       <div className="max-w-7xl mx-auto flex lg:items-center items-start justify-center gap-[40px] lg:gap-[150px] flex-col lg:flex-row">
@@ -39,7 +42,7 @@ const Footer: React.FC = () => {
             </li>
             <li
               className="hover:text-white cursor-pointer"
-              onClick={() => navigate("/login")}
+              onClick={() => dispatch(openLoginModal())}
             >
               Login
             </li>

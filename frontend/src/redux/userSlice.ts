@@ -3,10 +3,12 @@ import type { User } from "../types";
 
 interface UserState {
   userData: User | null;
+  isLoginModalOpen: boolean;
 }
 
 const initialState: UserState = {
   userData: null,
+  isLoginModalOpen: false,
 };
 
 const userSlice = createSlice({
@@ -16,8 +18,15 @@ const userSlice = createSlice({
     setUserData: (state, action: PayloadAction<User | null>) => {
       state.userData = action.payload;
     },
+    openLoginModal: (state) => {
+      state.isLoginModalOpen = true;
+    },
+    closeLoginModal: (state) => {
+      state.isLoginModalOpen = false;
+    },
   },
 });
 
-export const { setUserData } = userSlice.actions;
+export const { setUserData, openLoginModal, closeLoginModal } =
+  userSlice.actions;
 export default userSlice.reducer;
