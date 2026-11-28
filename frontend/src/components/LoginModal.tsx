@@ -15,17 +15,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import OtpInput from "./OtpInput";
 import type { ApiErrorResponse, ApiMessageResponse, User } from "../types";
 
-type LoginMethod = "email" | "phone";
-
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
-  const [method, setMethod] = useState<LoginMethod>("email");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", ""]);
   const [timer, setTimer] = useState(0);
@@ -61,15 +57,6 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       return err.response?.data?.message || fallback;
     }
     return fallback;
-  };
-
-  const resetMethod = (nextMethod: LoginMethod) => {
-    setMethod(nextMethod);
-    setOtpSent(false);
-    setOtpDigits(["", "", "", ""]);
-    setTimer(0);
-    setErrorMsg("");
-    setInfoMsg("");
   };
 
   const handleSuccessClose = () => {
@@ -110,22 +97,18 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  // 2A & 3A. Send OTP (Email or Phone)
+  // 2A. Email OTP Send (existing users only)
   const handleSendOtp = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setErrorMsg("");
     setInfoMsg("");
     setLoading(true);
     try {
-      const endpoint =
-        method === "email"
-          ? `${serverUrl}/api/auth/email/send-otp`
-          : `${serverUrl}/api/auth/phone/send-otp`;
-      const payload = method === "email" ? { email } : { phone };
-
-      const res = await axios.post<ApiMessageResponse>(endpoint, payload, {
-        withCredentials: true,
-      });
+      const res = await axios.post<ApiMessageResponse>(
+        `${serverUrl}/api/auth/email/send-otp`,
+        { email },
+        { withCredentials: true }
+      );
 
       setOtpSent(true);
       setOtpDigits(["", "", "", ""]);
@@ -133,7 +116,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       setInfoMsg(res.data.message);
       toast.success(res.data.message);
     } catch (error: unknown) {
-      const msg = extractError(error, "OTP bhejne mein error aaya");
+      const msg = extractError(error, "Email OTP bhejne mein error aaya");
       setErrorMsg(msg);
       toast.error(msg);
     } finally {
@@ -141,7 +124,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  // 2B & 3B. Verify OTP & Login
+  // 2B. Email OTP Verify & Login
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const otp = otpDigits.join("");
@@ -154,15 +137,11 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
     setInfoMsg("");
     setLoading(true);
     try {
-      const endpoint =
-        method === "email"
-          ? `${serverUrl}/api/auth/email/verify-otp`
-          : `${serverUrl}/api/auth/phone/verify-otp`;
-      const payload = method === "email" ? { email, otp } : { phone, otp };
-
-      const res = await axios.post<User>(endpoint, payload, {
-        withCredentials: true,
-      });
+      const res = await axios.post<User>(
+        `${serverUrl}/api/auth/email/verify-otp`,
+        { email, otp },
+        { withCredentials: true }
+      );
 
       dispatch(setUserData(res.data));
       toast.success("Welcome back!");
@@ -246,32 +225,6 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
               <div className="flex-1 h-px bg-white/10" />
             </div>
 
-            {/* 2 & 3. Email / Phone OTP Tabs */}
-            <div className="grid grid-cols-2 gap-2 mb-4 bg-[#262c36] p-1 rounded-xl">
-              <button
-                type="button"
-                onClick={() => resetMethod("email")}
-                className={`py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
-                  method === "email"
-                    ? "bg-[#383f4d] text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Email OTP
-              </button>
-              <button
-                type="button"
-                onClick={() => resetMethod("phone")}
-                className={`py-2 rounded-lg text-sm font-medium transition cursor-pointer ${
-                  method === "phone"
-                    ? "bg-[#383f4d] text-white"
-                    : "text-gray-400 hover:text-white"
-                }`}
-              >
-                Phone OTP
-              </button>
-            </div>
-
             {errorMsg && (
               <div className="mb-4 rounded-xl bg-red-500/15 border border-red-500/30 px-3 py-2 text-xs text-red-300">
                 {errorMsg}
@@ -287,27 +240,16 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
               <form onSubmit={handleSendOtp} className="space-y-4">
                 <div className="space-y-1.5">
                   <label className="block text-sm font-medium text-gray-200">
-                    {method === "email" ? "Email" : "Phone number"}
+                    Email
                   </label>
-                  {method === "email" ? (
-                    <input
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-[#262c36] border border-white/15 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-                    />
-                  ) : (
-                    <input
-                      type="tel"
-                      required
-                      placeholder="+919876543210"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-[#262c36] border border-white/15 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
-                    />
-                  )}
+                  <input
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-[#262c36] border border-white/15 text-sm text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                  />
                 </div>
 
                 <button
@@ -318,24 +260,18 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   {loading ? (
                     <ClipLoader size={18} color="#ffffff" />
                   ) : (
-                    <span>
-                      {method === "email"
-                        ? "Continue with email →"
-                        : "Continue with phone →"}
-                    </span>
+                    <span>Continue with email →</span>
                   )}
                 </button>
                 <p className="text-center text-xs text-gray-400">
-                  We&apos;ll send you a 4-digit one-time code (valid 5 min).
+                  We&apos;ll email you a one-time code.
                 </p>
               </form>
             ) : (
               <form onSubmit={handleVerifyOtp} className="space-y-5">
                 <p className="text-xs text-gray-400 text-center">
                   Enter the 4-digit OTP sent to{" "}
-                  <span className="text-white font-medium">
-                    {method === "email" ? email : phone}
-                  </span>
+                  <span className="text-white font-medium">{email}</span>
                 </p>
 
                 <OtpInput
@@ -367,7 +303,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                     }}
                     className="hover:text-white underline cursor-pointer"
                   >
-                    Change {method}
+                    Change email
                   </button>
 
                   <button

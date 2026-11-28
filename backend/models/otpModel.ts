@@ -2,7 +2,7 @@ import mongoose, { type Document, type Model } from "mongoose";
 
 export interface IOtp extends Document {
   identifier: string;
-  channel: "email" | "phone";
+  channel: "email";
   otpHash: string;
   attempts: number;
   used: boolean;
@@ -18,7 +18,7 @@ const otpSchema = new mongoose.Schema<IOtp>(
     },
     channel: {
       type: String,
-      enum: ["email", "phone"],
+      enum: ["email"],
       required: true,
     },
     otpHash: {

@@ -5,7 +5,6 @@ import Otp from "../models/otpModel.js";
 import OtpRateLimit from "../models/otpRateLimitModel.js";
 import { verifyGoogleIdToken } from "../config/firebaseAdmin.js";
 import { sendLoginOtpEmail } from "../config/Mail.js";
-import { sendLoginOtpSms } from "../config/sms.js";
 import { genToken } from "../config/token.js";
 
 const isProduction = process.env.NODE_ENV === "production";
@@ -38,13 +37,6 @@ const verifyOtpHash = (inputOtp: string, storedHash: string): boolean => {
   const expected = Buffer.from(storedHash, "hex");
   if (candidate.length !== expected.length) return false;
   return crypto.timingSafeEqual(candidate, expected);
-};
-
-const normalizePhone = (raw: string): string | null => {
-  const cleaned = raw.trim().replace(/[\s-]/g, "");
-  if (/^\+[1-9]\d{7,14}$/.test(cleaned)) return cleaned;
-  if (/^[6-9]\d{9}$/.test(cleaned)) return `+91${cleaned}`;
-  return null;
 };
 
 const checkAndUpdateRateLimit = async (
@@ -94,16 +86,16 @@ const checkAndUpdateRateLimit = async (
   return { allowed: true };
 };
 
-const issueOtp = async (
-  identifier: string,
-  channel: "email" | "phone"
-): Promise<string> => {
-  await Otp.updateMany({ identifier, channel, used: false }, { used: true });
+const issueEmailOtp = async (identifier: string): Promise<string> => {
+  await Otp.updateMany(
+    { identifier, channel: "email", used: false },
+    { used: true }
+  );
 
   const otp = crypto.randomInt(1000, 10000).toString();
   await Otp.create({
     identifier,
-    channel,
+    channel: "email",
     otpHash: hashOtp(otp),
     attempts: 0,
     used: false,
@@ -112,14 +104,15 @@ const issueOtp = async (
   return otp;
 };
 
-const verifyStoredOtp = async (
+const verifyStoredEmailOtp = async (
   identifier: string,
-  channel: "email" | "phone",
   otp: string
 ): Promise<{ ok: true } | { ok: false; status: number; message: string }> => {
-  const record = await Otp.findOne({ identifier, channel, used: false }).sort({
-    createdAt: -1,
-  });
+  const record = await Otp.findOne({
+    identifier,
+    channel: "email",
+    used: false,
+  }).sort({ createdAt: -1 });
 
   if (!record || record.expiresAt.getTime() < Date.now()) {
     return {
@@ -226,7 +219,7 @@ export const sendEmailLoginOtp = async (
       return;
     }
 
-    const otp = await issueOtp(email, "email");
+    const otp = await issueEmailOtp(email);
     await sendLoginOtpEmail(email, otp);
 
     res
@@ -260,7 +253,7 @@ export const verifyEmailLoginOtp = async (
       return;
     }
 
-    const check = await verifyStoredOtp(email, "email", otp);
+    const check = await verifyStoredEmailOtp(email, otp);
     if (!check.ok) {
       res.status(check.status).json({ message: check.message });
       return;
@@ -271,83 +264,6 @@ export const verifyEmailLoginOtp = async (
     res.status(200).json(user);
   } catch (error: unknown) {
     console.error("Verify email OTP error:", error);
-    res.status(500).json({ message: "OTP verify karne mein error aaya" });
-  }
-};
-
-// 3A. Phone OTP Send (existing users only)
-export const sendPhoneLoginOtp = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-  try {
-    const rawPhone = (req.body as { phone?: string }).phone || "";
-    const phone = normalizePhone(rawPhone);
-    if (!phone) {
-      res.status(400).json({ message: "Valid phone number enter karein" });
-      return;
-    }
-
-    const user = await User.findOne({ phone });
-    if (!user) {
-      res.status(404).json({ message: "Account nahi mila" });
-      return;
-    }
-
-    const rate = await checkAndUpdateRateLimit(`phone:${phone}`);
-    if (!rate.allowed) {
-      res.status(429).json({
-        message: rate.message,
-        retryAfterSec: rate.retryAfterSec,
-      });
-      return;
-    }
-
-    const otp = await issueOtp(phone, "phone");
-    await sendLoginOtpSms(phone, otp);
-
-    res
-      .status(200)
-      .json({ message: "4-digit OTP SMS se bhej diya gaya hai." });
-  } catch (error: unknown) {
-    console.error("Send phone OTP error:", error);
-    res.status(500).json({ message: "SMS OTP bhejne mein error aaya" });
-  }
-};
-
-// 3B. Phone OTP Verify & Login
-export const verifyPhoneLoginOtp = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-  try {
-    const { phone: rawPhone, otp } = req.body as {
-      phone?: string;
-      otp?: string;
-    };
-    const phone = normalizePhone(rawPhone || "");
-    if (!phone || !otp || !/^\d{4}$/.test(otp.trim())) {
-      res.status(400).json({ message: "Phone aur 4-digit OTP required hai" });
-      return;
-    }
-
-    const user = await User.findOne({ phone }).select("-password");
-    if (!user) {
-      res.status(404).json({ message: "Account nahi mila" });
-      return;
-    }
-
-    const check = await verifyStoredOtp(phone, "phone", otp);
-    if (!check.ok) {
-      res.status(check.status).json({ message: check.message });
-      return;
-    }
-
-    const token = genToken(user._id);
-    res.cookie("token", token, getCookieOptions());
-    res.status(200).json(user);
-  } catch (error: unknown) {
-    console.error("Verify phone OTP error:", error);
     res.status(500).json({ message: "OTP verify karne mein error aaya" });
   }
 };
