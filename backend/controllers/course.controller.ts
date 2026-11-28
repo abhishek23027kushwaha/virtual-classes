@@ -1,5 +1,7 @@
 import type { Request, Response } from "express";
-import uploadOnCloudinary from "../config/cloudinary.js";
+import uploadOnCloudinary, {
+  withOptimizedThumbnail,
+} from "../config/cloudinary.js";
 import Course from "../models/courseModel.js";
 import Lecture from "../models/lectureModel.js";
 import User from "../models/userModel.js";
@@ -77,7 +79,7 @@ export const getPublishedCourses = async (
       return;
     }
 
-    res.status(200).json(courses);
+    res.status(200).json(courses.map(withOptimizedThumbnail));
   } catch (error: unknown) {
     res.status(500).json({ message: `Failed to get All  courses ${error}` });
   }
@@ -94,7 +96,7 @@ export const getCreatorCourses = async (
       res.status(404).json({ message: "Course not found" });
       return;
     }
-    res.status(200).json(courses);
+    res.status(200).json(courses.map(withOptimizedThumbnail));
   } catch (error: unknown) {
     res
       .status(500)
@@ -142,7 +144,7 @@ export const editCourse = async (
     course = await Course.findByIdAndUpdate(courseId, updateData, {
       new: true,
     });
-    res.status(201).json(course);
+    res.status(201).json(course ? withOptimizedThumbnail(course) : course);
   } catch (error: unknown) {
     res.status(500).json({ message: `Failed to update course ${error}` });
   }
@@ -159,7 +161,7 @@ export const getCourseById = async (
       res.status(404).json({ message: "Course not found" });
       return;
     }
-    res.status(200).json(course);
+    res.status(200).json(withOptimizedThumbnail(course));
   } catch (error: unknown) {
     res.status(500).json({ message: `Failed to get course ${error}` });
   }
@@ -316,7 +318,7 @@ export const getSingleCourse = async (
       "name photoUrl description"
     );
 
-    res.status(200).json(course);
+    res.status(200).json(course ? withOptimizedThumbnail(course) : course);
   } catch (error: unknown) {
     res.status(500).json({ message: "Server error" });
   }

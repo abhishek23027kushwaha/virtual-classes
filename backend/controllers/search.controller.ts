@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import { withOptimizedThumbnail } from "../config/cloudinary.js";
 import Course from "../models/courseModel.js";
 
 dotenv.config();
@@ -61,7 +62,7 @@ Query: ${input}
     });
 
     if (courses.length > 0) {
-      res.status(200).json(courses);
+      res.status(200).json(courses.map(withOptimizedThumbnail));
       return;
     } else {
       const courses = await Course.find({
@@ -74,7 +75,7 @@ Query: ${input}
           { level: { $regex: keyword, $options: "i" } },
         ],
       });
-      res.status(200).json(courses);
+      res.status(200).json(courses.map(withOptimizedThumbnail));
       return;
     }
   } catch (error: unknown) {

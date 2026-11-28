@@ -1,5 +1,4 @@
 import type { CookieOptions, Request, Response } from "express";
-import { genToken } from "../config/token.js";
 import validator from "validator";
 import bcrypt from "bcryptjs";
 import User from "../models/userModel.js";
@@ -76,8 +75,7 @@ export const signUp = async (req: Request, res: Response): Promise<void> => {
       password: hashPassword,
       role,
     });
-    const token = await genToken(user._id);
-    res.cookie("token", token, getCookieOptions());
+    req.session.userId = String(user._id);
     res.status(201).json(user);
   } catch (error: unknown) {
     console.log("signUp error");
@@ -101,8 +99,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       res.status(400).json({ message: "incorrect Password" });
       return;
     }
-    const token = await genToken(user._id);
-    res.cookie("token", token, getCookieOptions());
+    req.session.userId = String(user._id);
     res.status(200).json(user);
   } catch (error: unknown) {
     console.log("login error");
@@ -110,9 +107,18 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-export const logOut = async (_req: Request, res: Response): Promise<void> => {
+export const logOut = async (req: Request, res: Response): Promise<void> => {
   try {
-    await res.clearCookie("token", getCookieOptions());
+    await new Promise<void>((resolve, reject) => {
+      req.session.destroy((err: unknown) => {
+        if (err) {
+          reject(err);
+          return;
+        }
+        resolve();
+      });
+    });
+    res.clearCookie("vc.sid", getCookieOptions());
     res.status(200).json({ message: "logOut Successfully" });
   } catch (error: unknown) {
     res.status(500).json({ message: `logout Error ${error}` });
@@ -210,8 +216,7 @@ export const googleSignup = async (
       });
     }
 
-    const token = await genToken(user._id);
-    res.cookie("token", token, getCookieOptions());
+    req.session.userId = String(user._id);
     res.status(200).json(user);
   } catch (error: unknown) {
     console.log(error);
