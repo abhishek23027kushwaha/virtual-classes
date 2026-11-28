@@ -7,8 +7,6 @@ import express, {
 import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import session from "express-session";
-import MongoStore from "connect-mongo";
 import connectDB from "./config/db.js";
 import authRouter from "./routers/auth.route.js";
 import userRouter from "./routers/user.route.js";
@@ -58,30 +56,6 @@ app.use(
 );
 
 app.use(cookieParser());
-
-const isProduction = process.env.NODE_ENV === "production";
-
-if (isProduction) {
-  app.set("trust proxy", 1);
-}
-
-app.use(
-  session({
-    name: "vc.sid",
-    secret: process.env.SESSION_SECRET as string,
-    resave: false,
-    saveUninitialized: false,
-    store: MongoStore.create({
-      mongoUrl: process.env.MONGO_URI || process.env.MONGODB_URL,
-    }),
-    cookie: {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? "none" : "lax",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    },
-  })
-);
 
 app.use("/api", (_req: Request, res: Response, next: NextFunction) => {
   res.setHeader("Cache-Control", "no-store");

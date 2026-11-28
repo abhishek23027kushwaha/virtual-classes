@@ -13,10 +13,22 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const sendMail = async (to: string, otp: string | number): Promise<void> => {
-  transporter.sendMail({
+export const sendLoginOtpEmail = async (
+  to: string,
+  otp: string
+): Promise<void> => {
+  await transporter.sendMail({
     from: process.env.EMAIL,
-    to: to,
+    to,
+    subject: "Your Login OTP (Valid for 5 minutes)",
+    html: `<p>Your 4-digit login OTP is <b>${otp}</b>. It expires in 5 minutes and can only be used once.</p>`,
+  });
+};
+
+const sendMail = async (to: string, otp: string | number): Promise<void> => {
+  await transporter.sendMail({
+    from: process.env.EMAIL,
+    to,
     subject: "Reset Your Password",
     html: `<p>Your OTP for Password Reset is <b>${otp}</b>.
         It expires in 5 minutes.</p>`,

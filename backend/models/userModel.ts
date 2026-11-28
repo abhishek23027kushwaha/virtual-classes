@@ -3,6 +3,7 @@ import mongoose, { type Document, type Model } from "mongoose";
 export interface IUser extends Document {
   name: string;
   email: string;
+  phone?: string;
   password?: string;
   description?: string;
   role: "educator" | "student";
@@ -25,6 +26,12 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       required: true,
       unique: true,
+    },
+    phone: {
+      type: String,
+      unique: true,
+      sparse: true,
+      trim: true,
     },
     password: {
       type: String,

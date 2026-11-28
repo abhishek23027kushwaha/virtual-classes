@@ -7,7 +7,6 @@ import LoginModal from "./components/LoginModal";
 // pages
 import Home from "./pages/Home";
 import Login from "./pages/Login";
-import SignUp from "./pages/SignUp";
 import ForgotPassword from "./pages/ForgotPassword";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
@@ -55,40 +54,37 @@ const App: React.FC = () => {
       {/* public */}
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
-      <Route
-        path="/signup"
-        element={!userData ? <SignUp /> : <Navigate to="/" />}
-      />
+      <Route path="/signup" element={<Navigate to="/login" />} />
       <Route path="/forgotpassword" element={<ForgotPassword />} />
 
       {/* user protected */}
       <Route
         path="/profile"
-        element={userData ? <Profile /> : <Navigate to="/signup" />}
+        element={userData ? <Profile /> : <Navigate to="/login" />}
       />
       <Route
         path="/editprofile"
-        element={userData ? <EditProfile /> : <Navigate to="/signup" />}
+        element={userData ? <EditProfile /> : <Navigate to="/login" />}
       />
       <Route
         path="/allcourses"
-        element={userData ? <AllCourses /> : <Navigate to="/signup" />}
+        element={userData ? <AllCourses /> : <Navigate to="/login" />}
       />
       <Route
         path="/viewcourse/:courseId"
-        element={userData ? <ViewCourse /> : <Navigate to="/signup" />}
+        element={userData ? <ViewCourse /> : <Navigate to="/login" />}
       />
       <Route
         path="/viewlecture/:courseId"
-        element={userData ? <ViewLecture /> : <Navigate to="/signup" />}
+        element={userData ? <ViewLecture /> : <Navigate to="/login" />}
       />
       <Route
         path="/enrolledcourses"
-        element={userData ? <EnrolledCourse /> : <Navigate to="/signup" />}
+        element={userData ? <EnrolledCourse /> : <Navigate to="/login" />}
       />
       <Route
         path="/searchwithai"
-        element={userData ? <SearchWithAi /> : <Navigate to="/signup" />}
+        element={userData ? <SearchWithAi /> : <Navigate to="/login" />}
       />
 
       {/* educator protected */}
@@ -98,7 +94,7 @@ const App: React.FC = () => {
           userData?.role === "educator" ? (
             <Dashboard />
           ) : (
-            <Navigate to="/signup" />
+            <Navigate to="/login" />
           )
         }
       />
@@ -108,7 +104,7 @@ const App: React.FC = () => {
           userData?.role === "educator" ? (
             <Courses />
           ) : (
-            <Navigate to="/signup" />
+            <Navigate to="/login" />
           )
         }
       />
@@ -118,7 +114,7 @@ const App: React.FC = () => {
           userData?.role === "educator" ? (
             <CreateCourse />
           ) : (
-            <Navigate to="/signup" />
+            <Navigate to="/login" />
           )
         }
       />
@@ -128,7 +124,7 @@ const App: React.FC = () => {
           userData?.role === "educator" ? (
             <AddCourses />
           ) : (
-            <Navigate to="/signup" />
+            <Navigate to="/login" />
           )
         }
       />
@@ -138,7 +134,7 @@ const App: React.FC = () => {
           userData?.role === "educator" ? (
             <CreateLecture />
           ) : (
-            <Navigate to="/signup" />
+            <Navigate to="/login" />
           )
         }
       />
@@ -148,7 +144,7 @@ const App: React.FC = () => {
           userData?.role === "educator" ? (
             <EditLecture />
           ) : (
-            <Navigate to="/signup" />
+            <Navigate to="/login" />
           )
         }
       />
