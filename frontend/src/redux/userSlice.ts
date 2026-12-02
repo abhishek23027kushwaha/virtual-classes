@@ -4,11 +4,15 @@ import type { User } from "../types";
 interface UserState {
   userData: User | null;
   isLoginModalOpen: boolean;
+  isSidebarCollapsed: boolean;
+  isMobileSidebarOpen: boolean;
 }
 
 const initialState: UserState = {
   userData: null,
   isLoginModalOpen: false,
+  isSidebarCollapsed: false,
+  isMobileSidebarOpen: false,
 };
 
 const userSlice = createSlice({
@@ -24,9 +28,24 @@ const userSlice = createSlice({
     closeLoginModal: (state) => {
       state.isLoginModalOpen = false;
     },
+    toggleSidebarCollapsed: (state) => {
+      state.isSidebarCollapsed = !state.isSidebarCollapsed;
+    },
+    openMobileSidebar: (state) => {
+      state.isMobileSidebarOpen = true;
+    },
+    closeMobileSidebar: (state) => {
+      state.isMobileSidebarOpen = false;
+    },
   },
 });
 
-export const { setUserData, openLoginModal, closeLoginModal } =
-  userSlice.actions;
+export const {
+  setUserData,
+  openLoginModal,
+  closeLoginModal,
+  toggleSidebarCollapsed,
+  openMobileSidebar,
+  closeMobileSidebar,
+} = userSlice.actions;
 export default userSlice.reducer;

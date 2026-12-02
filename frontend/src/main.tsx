@@ -11,7 +11,7 @@ createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
     <BrowserRouter>
       <Provider store={store}>
-        <ToastContainer />
+        <ToastContainer theme="dark" />
         <App />
       </Provider>
     </BrowserRouter>

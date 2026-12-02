@@ -12,20 +12,24 @@ function ReviewPage() {
   }, [allReview]);
 
   return (
-    <div className="flex items-center justify-center flex-col">
-      <h1 className="md:text-[45px] text-[30px] font-semibold text-center mt-[30px] px-[20px]">
-        Real Reviews from Real Learners
-      </h1>
-      <span className="lg:w-[50%] md:w-[80%] text-[15px] text-center mt-[30px] mb-[30px] px-[20px]">
-        Discover how our Virtual Courses is transforming learning experiences
-        through real feedback from students and professionals worldwide.
+    <section className="w-full py-16 px-5 sm:px-8 border-t border-white/8 flex items-center justify-center flex-col">
+      <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#88a4ff] mb-2">
+        Testimonials
       </span>
-      <div className="w-[100%] min-[100vh] flex items-center justify-center flex-wrap gap-[50px] lg:p-[50px] md:p-[30px] p-[10px] mb-[40px]">
+      <h2 className="md:text-[42px] text-[28px] font-bold text-center text-white">
+        Real Reviews from{" "}
+        <span className="text-[#88a4ff]">Real Learners</span>
+      </h2>
+      <p className="lg:w-[50%] md:w-[80%] text-sm sm:text-base text-center mt-4 mb-12 text-slate-300/80">
+        Discover how Virtual Courses is transforming learning experiences
+        through real feedback from students and professionals worldwide.
+      </p>
+      <div className="w-full max-w-7xl flex items-stretch justify-center flex-wrap gap-6">
         {latestReview?.map((item, index) => {
           const reviewer = typeof item.user === "string" ? undefined : item.user;
           return (
             <ReviewCard
-              key={index}
+              key={item._id || index}
               rating={item.rating}
               image={reviewer?.photoUrl}
               text={item.comment}
@@ -35,7 +39,7 @@ function ReviewPage() {
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }
 

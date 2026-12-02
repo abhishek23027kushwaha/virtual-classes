@@ -83,21 +83,21 @@ function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+    <div className="vc-page min-h-screen flex items-center justify-center px-4">
       {step == 1 && (
-        <div className="bg-white shadow-md rounded-xl p-8 max-w-md w-full">
-          <h2 className="text-2xl font-bold mb-6 text-center text-gray-800">
+        <div className="vc-card rounded-2xl p-8 max-w-md w-full">
+          <h2 className="text-2xl font-bold mb-6 text-center text-white">
             Forgot Your Password?
           </h2>
 
           <form className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-300">
                 Enter your email address
               </label>
               <input
                 type="email"
-                className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[black]"
+                className="vc-input mt-1 w-full px-4 py-2.5 rounded-xl text-sm"
                 placeholder="you@example.com"
                 onChange={(e) => setEmail(e.target.value)}
                 value={email}
@@ -107,16 +107,16 @@ function ForgotPassword() {
 
             <button
               type="submit"
-              className="w-full bg-[black] hover:bg-[#4b4b4b] text-white py-2 px-4 rounded-md font-medium cursor-pointer"
+              className="w-full bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold py-2.5 px-4 rounded-xl cursor-pointer transition"
               disabled={loading}
               onClick={handleStep1}
             >
-              {loading ? <ClipLoader size={30} color="white" /> : "Send OTP"}
+              {loading ? <ClipLoader size={22} color="#0b1220" /> : "Send OTP"}
             </button>
           </form>
 
           <div
-            className="text-sm text-center mt-4"
+            className="text-sm text-center mt-4 text-slate-400 hover:text-[#88a4ff] cursor-pointer"
             onClick={() => navigate("/login")}
           >
             Back to Login
@@ -125,20 +125,19 @@ function ForgotPassword() {
       )}
 
       {step == 2 && (
-        <div className="bg-white shadow-lg rounded-xl p-8 max-w-md w-full">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">
+        <div className="vc-card rounded-2xl p-8 max-w-md w-full">
+          <h2 className="text-2xl font-bold text-center text-white mb-2">
             Enter OTP
           </h2>
 
-          {/* OTP Inputs */}
           <form className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-sm font-medium text-slate-300">
                 Please enter the 4-digit code sent to your email.
               </label>
               <input
                 type="text"
-                className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[black]"
+                className="vc-input mt-1 w-full px-4 py-2.5 rounded-xl text-sm"
                 placeholder="Enter Here"
                 onChange={(e) => setOtp(e.target.value)}
                 value={otp}
@@ -148,16 +147,20 @@ function ForgotPassword() {
 
             <button
               type="submit"
-              className="w-full bg-[black] hover:bg-[#4b4b4b] text-white py-2 px-4 rounded-md font-medium cursor-pointer"
+              className="w-full bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold py-2.5 px-4 rounded-xl cursor-pointer transition"
               disabled={loading}
               onClick={handleStep2}
             >
-              {loading ? <ClipLoader size={30} color="white" /> : "Verify OTP"}
+              {loading ? (
+                <ClipLoader size={22} color="#0b1220" />
+              ) : (
+                "Verify OTP"
+              )}
             </button>
           </form>
 
           <div
-            className="text-sm text-center mt-4"
+            className="text-sm text-center mt-4 text-slate-400 hover:text-[#88a4ff] cursor-pointer"
             onClick={() => navigate("/login")}
           >
             Back to Login
@@ -165,60 +168,56 @@ function ForgotPassword() {
         </div>
       )}
       {step == 3 && (
-        <div className="bg-white shadow-lg rounded-xl p-8 max-w-md w-full">
-          <h2 className="text-2xl font-bold text-center text-gray-800 mb-2">
+        <div className="vc-card rounded-2xl p-8 max-w-md w-full">
+          <h2 className="text-2xl font-bold text-center text-white mb-2">
             Reset Your Password
           </h2>
-          <p className="text-sm text-gray-500 text-center mb-6">
+          <p className="text-sm text-slate-400 text-center mb-6">
             Enter a new password below to regain access to your account.
           </p>
 
           <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-            {/* New Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-300 mb-1">
                 New Password
               </label>
               <input
-                type="text"
+                type="password"
                 placeholder="Enter new password"
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[black] focus:outline-none"
+                className="vc-input w-full px-4 py-2.5 rounded-xl text-sm"
                 onChange={(e) => setNewPassword(e.target.value)}
                 value={newpassword}
               />
             </div>
 
-            {/* Confirm Password */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-slate-300 mb-1">
                 Confirm Password
               </label>
               <input
-                type="text"
+                type="password"
                 placeholder="Re-enter new password"
-                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-[black] focus:outline-none"
+                className="vc-input w-full px-4 py-2.5 rounded-xl text-sm"
                 onChange={(e) => setConpassword(e.target.value)}
                 value={conPassword}
               />
             </div>
 
-            {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-[black] hover:bg-[#4b4b4b] text-white py-2 rounded-md font-medium"
+              className="w-full bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 py-2.5 rounded-xl font-semibold cursor-pointer transition"
               onClick={handleStep3}
             >
               {loading ? (
-                <ClipLoader size={30} color="white" />
+                <ClipLoader size={22} color="#0b1220" />
               ) : (
                 "Reset Password"
               )}
             </button>
           </form>
 
-          {/* Back to login */}
           <div
-            className="text-center text-sm mt-4"
+            className="text-center text-sm mt-4 text-slate-400 hover:text-[#88a4ff] cursor-pointer"
             onClick={() => navigate("/login")}
           >
             Back to Login

@@ -1,0 +1,25 @@
+# Dependencies & build output
+node_modules
+dist
+
+# Environment & secret files
+.env
+.env.*
+
+# Lint, docs & Vercel-specific config
+README.md
+eslint.config.js
+vercel.json
+
+# VCS, OS & editor files
+.git
+.gitignore
+.DS_Store
+.vscode
+.idea
+*.log
+npm-debug.log*
+
+# Docker metadata
+Dockerfile
+.dockerignore

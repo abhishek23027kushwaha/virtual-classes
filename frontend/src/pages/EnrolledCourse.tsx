@@ -2,58 +2,85 @@ import React from "react";
 import { useAppSelector } from "../redux/hooks";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
+import Nav from "../components/Nav";
+import emptyImg from "../assets/empty.jpg";
 
 function EnrolledCourse() {
   const navigate = useNavigate();
   const { userData } = useAppSelector((state) => state.user);
-  console.log(userData);
+
   return (
-    <div className="min-h-screen w-full p-4 md:p-10 bg-gray-50">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="vc-page min-h-screen">
+      <Nav />
+      <div className="max-w-6xl mx-auto px-4 md:px-10 pt-[86px] lg:pt-10 pb-14 space-y-8">
         <button
+          type="button"
           onClick={() => navigate("/")}
-          className="flex items-center gap-2 text-gray-500 hover:text-black transition-colors"
+          className="inline-flex items-center gap-2 text-slate-300 hover:text-[#88a4ff] transition-colors cursor-pointer"
         >
           <FaArrowLeftLong />
-          <span className="text-sm font-medium">Back to Courses</span>
+          <span className="text-sm font-medium">Back to Home</span>
         </button>
 
-        <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
-          My Enrolled Courses
-        </h1>
+        <div>
+          <span className="text-xs font-semibold tracking-[0.2em] uppercase text-[#88a4ff]">
+            Your Library
+          </span>
+          <h1 className="mt-1 text-3xl md:text-4xl font-bold text-white tracking-tight">
+            My Enrolled Courses
+          </h1>
+        </div>
 
-        {userData?.enrolledCourses.length === 0 ? (
-          <p className="text-gray-500 text-center py-20 bg-white rounded-2xl border-2 border-dashed border-gray-200">
-            You haven’t enrolled in any course yet.
-          </p>
+        {!userData?.enrolledCourses || userData.enrolledCourses.length === 0 ? (
+          <div className="vc-card rounded-2xl border-dashed border-white/15 text-center py-20 px-6">
+            <p className="text-slate-300 mb-5">
+              You haven&apos;t enrolled in any course yet.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigate("/allcourses")}
+              className="px-6 py-2.5 rounded-xl bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold text-sm cursor-pointer transition"
+            >
+              Browse Courses
+            </button>
+          </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {userData?.enrolledCourses?.map((course) => {
+            {userData.enrolledCourses.map((course) => {
               if (typeof course === "string") return null;
               return (
                 <div
                   key={course._id}
-                  className="bg-white rounded-2xl shadow-md overflow-hidden border"
+                  className="vc-card rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#88a4ff]/45 transition"
                 >
-                  <img
-                    src={course.thumbnail}
-                    alt={course.title}
-                    className="w-full h-40 object-cover"
-                  />
-                  <div className="p-4">
-                    <h2 className="text-lg font-semibold text-gray-800">
-                      {course.title}
-                    </h2>
-                    <p className="text-sm text-gray-600 mb-2">
-                      {course.category}
-                    </p>
-                    <p className="text-sm text-gray-700">{course.level}</p>
-                    <h1
-                      className="px-[10px] text-center  py-[10px] border-2  bg-black border-black text-white  rounded-[10px] text-[15px] font-light flex items-center justify-center gap-2 cursor-pointer mt-[10px] hover:bg-gray-600"
+                  <div>
+                    <img
+                      src={course.thumbnail || emptyImg}
+                      alt={course.title}
+                      className="w-full h-40 object-cover"
+                    />
+                    <div className="p-4">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#88a4ff]/15 text-[#9eb5ff] border border-[#88a4ff]/25">
+                        {course.category}
+                      </span>
+                      <h2 className="mt-2 text-base font-semibold text-white line-clamp-2">
+                        {course.title}
+                      </h2>
+                      {course.level && (
+                        <p className="mt-1 text-xs text-slate-400">
+                          {course.level}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="px-4 pb-4">
+                    <button
+                      type="button"
+                      className="w-full py-2.5 rounded-xl bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold text-sm transition cursor-pointer"
                       onClick={() => navigate(`/viewlecture/${course._id}`)}
                     >
                       Watch Now
-                    </h1>
+                    </button>
                   </div>
                 </div>
               );

@@ -7,6 +7,7 @@ import { serverUrl } from "../../App";
 import { ClipLoader } from "react-spinners";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setLectureData } from "../../redux/lectureSlice";
+import Nav from "../../components/Nav";
 import type {
   ApiErrorResponse,
   Course,
@@ -30,7 +31,6 @@ function CreateLecture() {
         { lectureTitle },
         { withCredentials: true }
       );
-      console.log(result.data);
       dispatch(setLectureData([...lectureData, result.data.lecture]));
       toast.success("Lecture Created");
       setLoading(false);
@@ -51,7 +51,6 @@ function CreateLecture() {
           serverUrl + `/api/course/getcourselecture/${courseId}`,
           { withCredentials: true }
         );
-        console.log(result.data);
         const lectures = (result.data.lectures ?? []).filter(
           (l): l is Lecture => typeof l !== "string"
         );
@@ -64,64 +63,63 @@ function CreateLecture() {
       }
     };
     getLecture();
-  }, []);
+  }, [courseId, dispatch]);
 
   return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
-      <div className="bg-white shadow-xl rounded-xl w-full max-w-2xl p-6">
-        {/* Header */}
+    <div className="vc-page min-h-screen flex items-center justify-center p-4 pt-[86px] lg:pt-10 pb-12">
+      <Nav />
+      <div className="vc-card rounded-3xl w-full max-w-2xl p-6 sm:p-8">
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold text-gray-800 mb-1">
-            Let’s Add a Lecture
+          <h1 className="text-2xl font-bold text-white mb-1">
+            Let&apos;s Add a Lecture
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-400">
             Enter the title and add your video lectures to enhance your course
             content.
           </p>
         </div>
 
-        {/* Input */}
         <input
           type="text"
-          placeholder="e.g. Introduction to Mern Stack"
-          className="w-full border border-gray-300 rounded-md p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 mb-4"
+          placeholder="e.g. Introduction to MERN Stack"
+          className="vc-input w-full rounded-xl p-3 text-sm mb-4"
           onChange={(e) => setLectureTitle(e.target.value)}
           value={lectureTitle}
         />
 
-        {/* Buttons */}
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-3 mb-6">
           <button
-            className="flex items-center gap-2 px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300 text-sm font-medium"
+            type="button"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/15 text-slate-200 text-sm font-medium cursor-pointer transition"
             onClick={() => navigate(`/addcourses/${courseId}`)}
           >
             <FaArrowLeft /> Back to Course
           </button>
           <button
-            className="px-5 py-2 rounded-md bg-[black] text-white hover:bg-gray-600 transition-all text-sm font-medium shadow"
+            type="button"
+            className="px-5 py-2.5 rounded-xl bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold transition-all text-sm shadow cursor-pointer flex items-center justify-center"
             disabled={loading}
             onClick={createLectureHandler}
           >
             {loading ? (
-              <ClipLoader size={30} color="white" />
+              <ClipLoader size={20} color="#0b1220" />
             ) : (
               "+ Create Lecture"
             )}
           </button>
         </div>
 
-        {/* Lecture List */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {lectureData.map((lecture, index) => (
             <div
-              key={index}
-              className="bg-gray-100 rounded-md flex justify-between items-center p-3 text-sm font-medium text-gray-700"
+              key={lecture._id || index}
+              className="bg-[#0d1527]/85 border border-white/10 rounded-xl flex justify-between items-center p-3.5 text-sm font-medium text-slate-200"
             >
               <span>
                 Lecture - {index + 1}: {lecture.lectureTitle}
               </span>
               <FaEdit
-                className="text-gray-500 hover:text-gray-700 cursor-pointer"
+                className="text-slate-400 hover:text-[#88a4ff] cursor-pointer transition"
                 onClick={() =>
                   navigate(`/editlecture/${courseId}/${lecture._id}`)
                 }

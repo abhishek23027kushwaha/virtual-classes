@@ -7,6 +7,7 @@ import { serverUrl } from "../App";
 import { useNavigate } from "react-router-dom";
 import start from "../assets/start.mp3";
 import { FaArrowLeftLong } from "react-icons/fa6";
+import Nav from "../components/Nav";
 import type { Course } from "../types";
 
 function SearchWithAi() {
@@ -24,10 +25,6 @@ function SearchWithAi() {
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
   const recognition = SpeechRecognition ? new SpeechRecognition() : null;
-
-  if (!recognition) {
-    console.log("Speech recognition not supported");
-  }
 
   const handleSearch = async () => {
     if (!recognition) return;
@@ -54,94 +51,108 @@ function SearchWithAi() {
       } else {
         speak("No courses found");
       }
-
       setListening(false);
     } catch (error: unknown) {
       console.log(error);
+      setListening(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black to-gray-900 text-white flex flex-col items-center px-4 py-16">
-      {/* Search Container */}
-      <div className="bg-white shadow-xl rounded-3xl p-6 sm:p-8 w-full max-w-2xl text-center relative">
-        <FaArrowLeftLong
-          className="text-[black] w-[22px] h-[22px] cursor-pointer absolute"
+    <div className="vc-page min-h-screen flex flex-col items-center px-4 pt-[92px] lg:pt-12 pb-16">
+      <Nav />
+
+      <div className="vc-card rounded-3xl p-6 sm:p-8 w-full max-w-2xl text-center relative">
+        <button
+          type="button"
           onClick={() => navigate("/")}
-        />
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-600 mb-6 flex items-center justify-center gap-2">
+          className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 transition cursor-pointer absolute top-6 left-6"
+          aria-label="Back to home"
+        >
+          <FaArrowLeftLong className="w-4 h-4" />
+        </button>
+
+        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-6 flex items-center justify-center gap-2.5">
           <img
             src={ai}
-            className="w-8 h-8 sm:w-[30px] sm:h-[30px]"
+            className="w-8 h-8 rounded-full border border-white/15"
             alt="AI"
           />
-          Search with <span className="text-[#CB99C7]">AI</span>
+          Search with <span className="text-[#88a4ff]">AI</span>
         </h1>
 
-        <div className="flex items-center bg-gray-700 rounded-full overflow-hidden shadow-lg relative w-full ">
+        <div className="flex items-center vc-input rounded-full overflow-hidden relative w-full pr-2">
           <input
             type="text"
-            className="flex-grow px-4 py-3 bg-transparent text-white placeholder-gray-400 focus:outline-none text-sm sm:text-base"
+            className="flex-grow px-5 py-3.5 bg-transparent text-white placeholder-slate-400 focus:outline-none text-sm sm:text-base"
             placeholder="What do you want to learn? (e.g. AI, MERN, Cloud...)"
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && input.trim()) {
+                handleRecommendation(input);
+              }
+            }}
           />
 
           {input && (
             <button
+              type="button"
               onClick={() => handleRecommendation(input)}
-              className="absolute right-14 sm:right-16 bg-white rounded-full"
+              className="mr-1.5 bg-[#88a4ff] hover:bg-[#9db6ff] rounded-full w-10 h-10 flex items-center justify-center shrink-0 cursor-pointer transition"
+              title="Search"
             >
-              <img
-                src={ai}
-                className="w-10 h-10 p-2 rounded-full"
-                alt="Search"
-              />
+              <img src={ai} className="w-6 h-6 rounded-full" alt="Search" />
             </button>
           )}
 
           <button
-            className="absolute right-2 bg-white rounded-full w-10 h-10 flex items-center justify-center"
+            type="button"
+            className="bg-white/10 hover:bg-white/20 rounded-full w-10 h-10 flex items-center justify-center shrink-0 cursor-pointer transition"
             onClick={handleSearch}
+            title="Voice search"
           >
-            <RiMicAiFill className="w-5 h-5 text-[#cb87c5]" />
+            <RiMicAiFill className="w-5 h-5 text-[#88a4ff]" />
           </button>
         </div>
       </div>
 
-      {/* Recommendations */}
       {recommendations.length > 0 ? (
         <div className="w-full max-w-6xl mt-12 px-2 sm:px-4">
           <h2 className="text-xl sm:text-2xl font-semibold mb-6 text-white text-center flex items-center justify-center gap-3">
             <img
               src={ai1}
-              className="w-10 h-10 sm:w-[60px] sm:h-[60px] p-2 rounded-full"
+              className="w-10 h-10 rounded-full border border-white/15"
               alt="AI Results"
             />
             AI Search Results
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
             {recommendations.map((course, index) => (
               <div
-                key={index}
-                className="bg-white text-black p-5 rounded-2xl shadow-md hover:shadow-indigo-500/30 transition-all duration-200 border border-gray-200 cursor-pointer hover:bg-gray-200"
+                key={course._id || index}
+                className="vc-card p-5 rounded-2xl hover:border-[#88a4ff]/45 transition-all duration-200 cursor-pointer"
                 onClick={() => navigate(`/viewcourse/${course._id}`)}
               >
-                <h3 className="text-lg font-bold sm:text-xl">{course.title}</h3>
-                <p className="text-sm text-gray-600 mt-1">{course.category}</p>
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] bg-[#88a4ff]/15 text-[#9eb5ff] border border-[#88a4ff]/25">
+                  {course.category}
+                </span>
+                <h3 className="text-lg font-bold text-white mt-2">
+                  {course.title}
+                </h3>
               </div>
             ))}
           </div>
         </div>
       ) : listening ? (
-        <h1 className="text-center text-xl sm:text-2xl mt-10 text-gray-400">
+        <p className="text-center text-lg mt-10 text-[#88a4ff] animate-pulse">
           Listening...
-        </h1>
+        </p>
       ) : (
-        <h1 className="text-center text-xl sm:text-2xl mt-10 text-gray-400">
-          No Courses Found
-        </h1>
+        <p className="text-center text-base mt-10 text-slate-400">
+          Ask anything or tap the mic to find matching courses.
+        </p>
       )}
     </div>
   );

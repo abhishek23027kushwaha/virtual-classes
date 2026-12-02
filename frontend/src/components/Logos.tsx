@@ -5,30 +5,29 @@ import { FaSackDollar } from "react-icons/fa6";
 import { BiSupport } from "react-icons/bi";
 import { FaUsers } from "react-icons/fa";
 
+const HIGHLIGHTS = [
+  { Icon: MdCastForEducation, label: "20k+ Online Courses" },
+  { Icon: SiOpenaccess, label: "Lifetime Access" },
+  { Icon: FaSackDollar, label: "Value For Money" },
+  { Icon: BiSupport, label: "Lifetime Support" },
+  { Icon: FaUsers, label: "Community Support" },
+];
+
 function Logos() {
   return (
-    <div className="w-[100vw] min-h-[90px]  flex items-center justify-center flex-wrap gap-4 md:mb-[50px] ">
-      <div className="flex items-center justify-center gap-2  px-5 py-3   rounded-3xl bg-gray-200 cursor-pointer">
-        <MdCastForEducation className="w-[35px] h-[35px] fill-[#03394b]" />
-        <span className="text-[#03394b]">20k+ Online Courses</span>
+    <section className="w-full py-10 px-4 sm:px-8 border-b border-white/8 bg-[#0b1329]/60">
+      <div className="max-w-7xl mx-auto flex items-center justify-center flex-wrap gap-3 sm:gap-4">
+        {HIGHLIGHTS.map(({ Icon, label }) => (
+          <div
+            key={label}
+            className="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-[#121b30]/85 border border-white/10 hover:border-[#88a4ff]/40 transition text-slate-100 shadow-sm"
+          >
+            <Icon className="w-6 h-6 text-[#88a4ff] shrink-0" />
+            <span className="text-sm font-medium text-slate-200">{label}</span>
+          </div>
+        ))}
       </div>
-      <div className="flex items-center justify-center gap-2  px-5 py-3   rounded-3xl bg-gray-200 cursor-pointer">
-        <SiOpenaccess className="w-[30px] h-[30px] fill-[#03394b]" />
-        <span className="text-[#03394b]">Lifetime Access</span>
-      </div>
-      <div className="flex items-center justify-center gap-2  px-5 py-3   rounded-3xl bg-gray-200 cursor-pointer">
-        <FaSackDollar className="w-[30px] h-[30px] fill-[#03394b]" />
-        <span className="text-[#03394b]">Value For Money</span>
-      </div>
-      <div className="flex items-center justify-center gap-2  px-5 py-3  rounded-3xl bg-gray-200 cursor-pointer">
-        <BiSupport className="w-[35px] h-[35px] fill-[#03394b]" />
-        <span className="text-[#03394b]">Lifetime Support</span>
-      </div>
-      <div className="flex items-center justify-center gap-2  px-5 py-3   rounded-3xl bg-gray-200 cursor-pointer">
-        <FaUsers className="w-[35px] h-[35px] fill-[#03394b]" />
-        <span className="text-[#03394b]">Community Support</span>
-      </div>
-    </div>
+    </section>
   );
 }
 

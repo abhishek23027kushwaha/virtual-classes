@@ -1,0 +1,24 @@
+# Dependencies & build output
+node_modules
+dist
+
+# Environment & secret files (injected at runtime only)
+.env
+.env.*
+
+# Temp uploads & deployment metadata
+public/*
+vercel.json
+
+# VCS, OS & editor files
+.git
+.gitignore
+.DS_Store
+.vscode
+.idea
+*.log
+npm-debug.log*
+
+# Docker metadata
+Dockerfile
+.dockerignore

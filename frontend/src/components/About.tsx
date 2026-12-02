@@ -4,49 +4,57 @@ import VideoPlayer from "./VideoPlayer";
 import { TfiLayoutLineSolid } from "react-icons/tfi";
 import { BiSolidBadgeCheck } from "react-icons/bi";
 
+const FEATURES = [
+  "Simplified Learning",
+  "Expert Trainers",
+  "Practical Experience",
+  "Lifetime Access",
+];
+
 function About() {
   return (
-    <div className="w-[100vw] lg:h-[70vh] min-h-[50vh] flex flex-wrap items-center justify-center gap-2 mb-[30px]">
-      <div className="lg:w-[40%] md:w-[80%] w-[100%] h-[100%] flex  items-center justify-center relative">
-        <img src={about} className="w-[80%] h-[90%] rounded-lg " alt="" />
-        <VideoPlayer />
-      </div>
-      <div className="lg:w-[50%] md:w-[70%] w-[100%] h-[100%] flex  items-start justify-center flex-col px-[35px] md:px-[80px]">
-        <div className="flex text-[18px] items-center justify-center gap-[20px]">
-          About Us <TfiLayoutLineSolid className="w-[40px] h-[40px]" />{" "}
-        </div>
-        <div className="md:text-[45px] text-[35px] font-semibold">
-          We Are Maximize Your Learning Growth
-        </div>
-        <div className="text-[15px] ">
-          We provide a modern Learning Management System to simplify online
-          education, track progress, and enhance student-instructor
-          collaboration efficiently.
-        </div>
-        <div className=" w-[100%] lg:w-[60%]">
-          <div className="flex items-center justify-between  mt-[40px]">
-            <div className="flex items-center justify-center gap-[10px]">
-              <BiSolidBadgeCheck className="w-[20px] h-[20px]" />
-              Simplified Learning
-            </div>
-            <div className="flex items-center justify-center gap-[10px]">
-              <BiSolidBadgeCheck className="w-[20px] h-[20px]" />
-              Expert Trainers
-            </div>
-          </div>
-          <div className="flex items-center justify-between mt-[20px] ">
-            <div className="flex items-center justify-center gap-[10px]">
-              <BiSolidBadgeCheck className="w-[20px] h-[20px]" />
-              Big Experience
-            </div>
-            <div className="flex items-center justify-center gap-[10px]">
-              <BiSolidBadgeCheck className="w-[20px] h-[20px]" />
-              Lifetime Access
-            </div>
+    <section className="w-full py-16 px-5 sm:px-8 lg:px-14 border-t border-white/8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-14">
+        <div className="lg:col-span-5 flex items-center justify-center relative">
+          <div className="relative rounded-2xl overflow-hidden border border-white/12 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+            <img
+              src={about}
+              className="w-full max-w-md object-cover"
+              alt="About Virtual Classes"
+            />
+            <VideoPlayer />
           </div>
         </div>
+
+        <div className="lg:col-span-7 flex flex-col items-start justify-center">
+          <div className="flex text-sm font-semibold tracking-[0.18em] uppercase text-[#88a4ff] items-center gap-3">
+            <span>About Us</span>
+            <TfiLayoutLineSolid className="w-8 h-5" />
+          </div>
+          <h2 className="mt-2 md:text-[40px] text-[30px] font-bold text-white leading-tight">
+            We Maximize Your{" "}
+            <span className="text-[#88a4ff]">Learning Growth</span>
+          </h2>
+          <p className="mt-4 text-sm sm:text-base text-slate-300/80 leading-relaxed max-w-2xl">
+            We provide a modern Learning Management System to simplify online
+            education, track daily study goals, and enhance student-instructor
+            collaboration efficiently.
+          </p>
+
+          <div className="mt-8 w-full max-w-xl grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {FEATURES.map((item) => (
+              <div
+                key={item}
+                className="flex items-center gap-3 p-3.5 rounded-xl bg-[#121b30]/80 border border-white/10 text-slate-100"
+              >
+                <BiSolidBadgeCheck className="w-5 h-5 text-[#88a4ff] shrink-0" />
+                <span className="text-sm font-medium">{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 

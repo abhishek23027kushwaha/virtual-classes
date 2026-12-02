@@ -1,1 +1,67 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --vc-bg: #0a1226;
+  --vc-bg-soft: #0f1b38;
+  --vc-surface: rgba(18, 27, 48, 0.85);
+  --vc-surface-solid: #121b30;
+  --vc-border: rgba(255, 255, 255, 0.1);
+  --vc-accent: #88a4ff;
+  --vc-accent-hover: #9db6ff;
+  --vc-sidebar-w: 240px;
+}
+
+@media (min-width: 1024px) {
+  .vc-with-sidebar {
+    padding-left: var(--vc-sidebar-w, 240px);
+    transition: padding-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+html,
+body {
+  background-color: var(--vc-bg);
+  color: #f1f5f9;
+  min-height: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+.vc-page {
+  min-height: 100vh;
+  background: radial-gradient(
+      circle at 12% 0%,
+      rgba(29, 53, 108, 0.42) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(136, 164, 255, 0.08) 0%,
+      transparent 42%
+    ),
+    #0a1226;
+  color: #f1f5f9;
+}
+
+.vc-card {
+  background: rgba(18, 27, 48, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+}
+
+.vc-input {
+  background-color: rgba(11, 18, 36, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.vc-input::placeholder {
+  color: #94a3b8;
+}
+
+.vc-input:focus {
+  outline: none;
+  border-color: #88a4ff;
+  box-shadow: 0 0 0 2px rgba(136, 164, 255, 0.22);
+}

@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { serverUrl } from "../../App";
 import { toast } from "react-toastify";
 import { ClipLoader } from "react-spinners";
+import Nav from "../../components/Nav";
 import type { ApiErrorResponse, Course } from "../../types";
 
 const CreateCourse: React.FC = () => {
@@ -16,12 +17,11 @@ const CreateCourse: React.FC = () => {
   const CreateCourseHandler = async () => {
     setLoading(true);
     try {
-      const result = await axios.post<Course>(
+      await axios.post<Course>(
         serverUrl + "/api/course/create",
         { title, category },
         { withCredentials: true }
       );
-      console.log(result.data);
       toast.success("Course Created");
       navigate("/courses");
       setTitle("");
@@ -36,39 +36,44 @@ const CreateCourse: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
-      <div className="max-w-xl w-[600px] mx-auto p-6 bg-white shadow-md rounded-md mt-10 relative">
-        <FaArrowLeftLong
-          className="top-[8%] absolute left-[5%] w-[22px] h-[22px] cursor-pointer"
+    <div className="vc-page min-h-screen flex items-center justify-center px-4 pt-[86px] lg:pt-10 pb-12">
+      <Nav />
+      <div className="vc-card max-w-xl w-full p-7 rounded-3xl relative">
+        <button
+          type="button"
           onClick={() => navigate("/courses")}
-        />
-        <h2 className="text-2xl font-semibold mb-6 text-center">
+          className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 cursor-pointer transition"
+          aria-label="Back to courses"
+        >
+          <FaArrowLeftLong className="w-4 h-4" />
+        </button>
+
+        <h2 className="text-2xl font-bold mb-6 text-center text-white">
           Create Course
         </h2>
 
         <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-          {/* Course Title */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               Course Title
             </label>
             <input
               type="text"
               placeholder="Enter course title"
-              className="w-full border border-gray-300 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[black]"
+              className="vc-input w-full rounded-xl px-4 py-2.5 text-sm"
               onChange={(e) => setTitle(e.target.value)}
               value={title}
             />
           </div>
 
-          {/* Category */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
               Category
             </label>
             <select
-              className="w-full border border-gray-300 rounded-md px-4 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[black]"
+              className="vc-input w-full rounded-xl px-4 py-2.5 text-sm"
               onChange={(e) => setCategory(e.target.value)}
+              value={category}
             >
               <option value="">Select category</option>
               <option value="App Development">App Development</option>
@@ -83,14 +88,13 @@ const CreateCourse: React.FC = () => {
             </select>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
-            className="w-full bg-[black] text-white py-2 px-4 rounded-md active:bg-[#3a3a3a] transition"
+            className="w-full bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold py-2.5 px-4 rounded-xl transition cursor-pointer flex items-center justify-center"
             disabled={loading}
             onClick={CreateCourseHandler}
           >
-            {loading ? <ClipLoader size={30} color="white" /> : "Create"}
+            {loading ? <ClipLoader size={22} color="#0b1220" /> : "Create"}
           </button>
         </form>
       </div>

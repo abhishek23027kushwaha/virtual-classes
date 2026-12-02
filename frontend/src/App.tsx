@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "./redux/hooks";
 import { closeLoginModal } from "./redux/userSlice";
 import LoginModal from "./components/LoginModal";
+import Sidebar from "./components/Sidebar";
 
 // pages
 import Home from "./pages/Home";
@@ -50,7 +51,9 @@ const App: React.FC = () => {
         isOpen={isLoginModalOpen}
         onClose={() => dispatch(closeLoginModal())}
       />
-      <Routes>
+      <Sidebar />
+      <div className="vc-with-sidebar min-h-screen bg-[#0a1226]">
+        <Routes>
       {/* public */}
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
@@ -148,7 +151,8 @@ const App: React.FC = () => {
           )
         }
       />
-    </Routes>
+        </Routes>
+      </div>
     </>
   );
 };

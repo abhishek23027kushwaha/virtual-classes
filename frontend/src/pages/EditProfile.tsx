@@ -7,6 +7,7 @@ import { toast } from "react-toastify";
 import { ClipLoader } from "react-spinners";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
+import Nav from "../components/Nav";
 import type { User } from "../types";
 
 function EditProfile() {
@@ -22,9 +23,10 @@ function EditProfile() {
     const formData = new FormData();
     formData.append("name", name);
     formData.append("description", description);
-    formData.append("photoUrl", photo as unknown as string);
+    if (photo) {
+      formData.append("photoUrl", photo);
+    }
 
-    console.log(formData);
     setLoading(true);
     try {
       const result = await axios.post<User>(
@@ -32,12 +34,10 @@ function EditProfile() {
         formData,
         { withCredentials: true }
       );
-      console.log(result.data);
       dispatch(setUserData(result.data));
-      navigate("/");
+      navigate("/profile");
       setLoading(false);
-
-      toast.success("Profile Update Successfully");
+      toast.success("Profile Updated Successfully");
     } catch (error: unknown) {
       console.log(error);
       toast.error("Profile Update Error");
@@ -46,70 +46,94 @@ function EditProfile() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-10">
-      <div className="bg-white rounded-2xl shadow-lg p-8 max-w-xl w-full relative">
-        <FaArrowLeftLong
-          className="absolute top-5 left-5 w-5 h-5 cursor-pointer"
+    <div className="vc-page min-h-screen flex items-center justify-center px-4 pt-[86px] lg:pt-10 pb-12">
+      <Nav />
+      <div className="vc-card rounded-3xl p-8 max-w-xl w-full relative">
+        <button
+          type="button"
           onClick={() => navigate("/profile")}
-        />
+          className="p-2 rounded-xl bg-white/8 hover:bg-white/15 text-slate-200 transition cursor-pointer"
+          aria-label="Back to profile"
+        >
+          <FaArrowLeftLong className="w-4 h-4" />
+        </button>
 
-        <h2 className="text-2xl font-bold text-center mb-6">Edit Profile</h2>
+        <h2 className="text-2xl font-bold text-center text-white mb-6">
+          Edit Profile
+        </h2>
 
         <form onSubmit={(e) => e.preventDefault()} className="space-y-5">
-          {/* Avatar */}
           <div className="flex justify-center">
             {userData?.photoUrl ? (
               <img
                 src={userData.photoUrl}
-                className="w-24 h-24 rounded-full object-cover border"
-                alt=""
+                className="w-24 h-24 rounded-full object-cover border-2 border-[#88a4ff]"
+                alt={userData.name}
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-black text-white flex items-center justify-center text-3xl">
+              <div className="w-24 h-24 rounded-full bg-[#141f3a] border-2 border-[#88a4ff] text-white flex items-center justify-center text-3xl font-bold">
                 {userData?.name?.charAt(0).toUpperCase()}
               </div>
             )}
           </div>
 
-          {/* File */}
-          <input
-            type="file"
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-            className="w-full"
-          />
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+              Profile Photo
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
+              className="w-full vc-input rounded-xl p-2 text-sm file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#88a4ff] file:text-slate-950 hover:file:bg-[#9db6ff]"
+            />
+          </div>
 
-          {/* Name */}
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full px-4 py-2 border rounded"
-            placeholder="Full Name"
-          />
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full vc-input px-4 py-2.5 rounded-xl text-sm"
+              placeholder="Full Name"
+            />
+          </div>
 
-          {/* Email */}
-          <input
-            type="email"
-            readOnly
-            value={userData?.email ?? ""}
-            className="w-full px-4 py-2 border rounded bg-gray-100"
-          />
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+              Email
+            </label>
+            <input
+              type="email"
+              readOnly
+              value={userData?.email ?? ""}
+              className="w-full vc-input px-4 py-2.5 rounded-xl text-sm opacity-60 cursor-not-allowed"
+            />
+          </div>
 
-          {/* Description */}
-          <textarea
-            rows={3}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-4 py-2 border rounded"
-            placeholder="About you"
-          />
+          <div>
+            <label className="block text-xs font-medium text-slate-400 mb-1.5">
+              Bio
+            </label>
+            <textarea
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full vc-input px-4 py-2.5 rounded-xl text-sm"
+              placeholder="About you"
+            />
+          </div>
 
           <button
+            type="button"
             disabled={loading}
             onClick={updateProfile}
-            className="w-full bg-black text-white py-2 rounded"
+            className="w-full bg-[#88a4ff] hover:bg-[#9db6ff] text-slate-950 font-semibold py-2.5 rounded-xl transition cursor-pointer flex items-center justify-center"
           >
-            {loading ? <ClipLoader size={25} color="white" /> : "Save Changes"}
+            {loading ? <ClipLoader size={22} color="#0b1220" /> : "Save Changes"}
           </button>
         </form>
       </div>

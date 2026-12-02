@@ -1,6 +1,7 @@
 import React from "react";
 import { FaStar } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import emptyImg from "../assets/empty.jpg";
 import type { Review } from "../types";
 
 interface CourseCardProps {
@@ -23,49 +24,48 @@ const CourseCard: React.FC<CourseCardProps> = ({
   const navigate = useNavigate();
 
   const calculateAverageRating = (
-    reviews?: (string | Review)[]
+    reviewList?: (string | Review)[]
   ): number | string => {
-    if (!reviews || reviews.length === 0) return 0;
-
-    const total = reviews.reduce(
+    if (!reviewList || reviewList.length === 0) return "0.0";
+    const total = reviewList.reduce(
       (sum, review) => sum + (typeof review === "string" ? 0 : review.rating),
       0
     );
-    return (total / reviews.length).toFixed(1); // rounded to 1 decimal
+    return (total / reviewList.length).toFixed(1);
   };
 
-  // Usage:
   const avgRating = calculateAverageRating(reviews);
-  console.log("Average Rating:", avgRating);
 
   return (
     <div
-      className="max-w-sm w-full bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-all duration-300 border border-gray-300"
+      className="max-w-sm w-full vc-card rounded-2xl overflow-hidden hover:border-[#88a4ff]/45 hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col"
       onClick={() => navigate(`/viewcourse/${id}`)}
     >
-      {/* Thumbnail */}
-      <img
-        src={thumbnail}
-        alt={title}
-        className="w-full h-48 object-cover"
-      />
+      <div className="relative aspect-video w-full bg-[#0d1528] overflow-hidden">
+        <img
+          src={thumbnail || emptyImg}
+          alt={title}
+          className="w-full h-full object-cover"
+        />
+      </div>
 
-      {/* Content */}
-      <div className="p-5 space-y-2">
-        {/* Title */}
-        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+      <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <span className="inline-block px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#88a4ff]/15 text-[#9eb5ff] border border-[#88a4ff]/25 capitalize">
+            {category}
+          </span>
+          <h2 className="mt-2.5 text-lg font-semibold text-white line-clamp-2">
+            {title}
+          </h2>
+        </div>
 
-        {/* Category */}
-        <span className="px-2 py-0.5 bg-gray-100 rounded-full text-gray-700 capitalize">
-          {category}
-        </span>
+        <div className="flex items-center justify-between text-sm pt-3 border-t border-white/10">
+          <span className="font-bold text-white text-base">
+            {price !== undefined ? `₹${price}` : "Free"}
+          </span>
 
-        {/* Meta info */}
-        <div className="flex justify-between text-sm text-gray-600 mt-3 px-[10px]">
-          <span className="font-semibold text-gray-800">₹{price}</span>
-
-          <span className="flex items-center gap-1 ">
-            <FaStar className="text-yellow-500" /> {avgRating}
+          <span className="flex items-center gap-1.5 text-slate-200 font-medium">
+            <FaStar className="text-amber-400" /> {avgRating}
           </span>
         </div>
       </div>

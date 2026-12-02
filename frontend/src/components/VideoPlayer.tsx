@@ -9,7 +9,7 @@ function VideoPlayer() {
         autoPlay
         loop
         controls
-        className="w-full rounded-xl shadow-lg  border-2 border-white"
+        className="w-full rounded-xl shadow-2xl border border-white/20"
       >
         Your browser does not support the video tag.
       </video>
