@@ -12,6 +12,7 @@ COPY controllers ./controllers
 COPY middlewares ./middlewares
 COPY models ./models
 COPY routers ./routers
+COPY services ./services
 COPY src ./src
 
 RUN npx tsc

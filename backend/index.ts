@@ -8,6 +8,7 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import connectDB from "./config/db.js";
+import { connectRedis } from "./config/redis.js";
 import authRouter from "./routers/auth.route.js";
 import userRouter from "./routers/user.route.js";
 import courseRouter from "./routers/course.route.js";
@@ -18,9 +19,11 @@ dotenv.config({});
 const app: Express = express();
 // const _dirname = path.resolve();
 connectDB();
+void connectRedis();
 // ================= MIDDLEWARE =================
 app.use(async (_req: Request, _res: Response, next: NextFunction) => {
   await connectDB();
+void connectRedis();
   next();
 });
 app.use(express.json());

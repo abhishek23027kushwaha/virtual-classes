@@ -7,6 +7,7 @@
     "dev": "tsx watch index.ts",
     "build": "npm install && npm install --prefix ../frontend && npm run build --prefix ../frontend",
     "start": "tsx index.ts",
+    "test": "tsx --test tests/*.test.ts",
     "seed": "tsx seedCourses.ts"
   },
   "keywords": [],
@@ -25,6 +26,7 @@
     "express": "^5.2.1",
     "express-session": "^1.19.0",
     "firebase-admin": "^14.5.1",
+    "ioredis": "^6.1.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.1.0",
     "multer": "^2.0.2",

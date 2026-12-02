@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const transporter = nodemailer.createTransport({
+export const transporter = nodemailer.createTransport({
   service: "Gmail",
   port: 465,
   secure: true,
@@ -21,7 +21,7 @@ export const sendLoginOtpEmail = async (
     from: process.env.EMAIL,
     to,
     subject: "Your Login OTP (Valid for 5 minutes)",
-    html: `<p>Your 4-digit login OTP is <b>${otp}</b>. It expires in 5 minutes and can only be used once.</p>`,
+    html: `<p>Your 6-digit login OTP is <b>${otp}</b>. It expires in 5 minutes and can only be used once.</p>`,
   });
 };
 

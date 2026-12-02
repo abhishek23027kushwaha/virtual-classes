@@ -1,18 +1,19 @@
-import crypto from "crypto";
 import type { CookieOptions, Request, Response } from "express";
 import User from "../models/userModel.js";
-import Otp from "../models/otpModel.js";
-import OtpRateLimit from "../models/otpRateLimitModel.js";
 import { verifyGoogleIdToken } from "../config/firebaseAdmin.js";
 import { sendLoginOtpEmail } from "../config/Mail.js";
 import { genToken } from "../config/token.js";
+import { RedisUnavailableError } from "../config/redis.js";
+import {
+  checkAndConsumeOtpRateLimit,
+  deleteEmailOtp,
+  generateSixDigitOtp,
+  normalizeEmail,
+  storeEmailOtp,
+  verifyStoredEmailOtp,
+} from "../services/otp.service.js";
 
 const isProduction = process.env.NODE_ENV === "production";
-const OTP_EXPIRY_MS = 5 * 60 * 1000;
-const COOLDOWN_MS = 60 * 1000;
-const HOUR_WINDOW_MS = 60 * 60 * 1000;
-const MAX_OTPS_PER_HOUR = 5;
-const MAX_VERIFY_ATTEMPTS = 3;
 
 const getCookieOptions = (): CookieOptions => ({
   httpOnly: true,
@@ -26,135 +27,6 @@ const getClearCookieOptions = (): CookieOptions => ({
   secure: isProduction,
   sameSite: isProduction ? "none" : "lax",
 });
-
-const hashOtp = (otp: string): string => {
-  const secret = process.env.OTP_HMAC_SECRET || process.env.JWT_SECRET || "";
-  return crypto.createHmac("sha256", secret).update(otp).digest("hex");
-};
-
-const verifyOtpHash = (inputOtp: string, storedHash: string): boolean => {
-  const candidate = Buffer.from(hashOtp(inputOtp), "hex");
-  const expected = Buffer.from(storedHash, "hex");
-  if (candidate.length !== expected.length) return false;
-  return crypto.timingSafeEqual(candidate, expected);
-};
-
-const checkAndUpdateRateLimit = async (
-  key: string
-): Promise<{ allowed: boolean; retryAfterSec?: number; message?: string }> => {
-  const now = new Date();
-  const record = await OtpRateLimit.findOne({ key });
-
-  if (!record || record.windowExpiresAt.getTime() <= now.getTime()) {
-    await OtpRateLimit.findOneAndUpdate(
-      { key },
-      {
-        key,
-        count: 1,
-        lastSentAt: now,
-        windowExpiresAt: new Date(now.getTime() + HOUR_WINDOW_MS),
-      },
-      { upsert: true, new: true }
-    );
-    return { allowed: true };
-  }
-
-  const elapsedSinceLast = now.getTime() - record.lastSentAt.getTime();
-  if (elapsedSinceLast < COOLDOWN_MS) {
-    const retryAfterSec = Math.ceil((COOLDOWN_MS - elapsedSinceLast) / 1000);
-    return {
-      allowed: false,
-      retryAfterSec,
-      message: `Kripya ${retryAfterSec} second baad dubara OTP bhejein.`,
-    };
-  }
-
-  if (record.count >= MAX_OTPS_PER_HOUR) {
-    const retryAfterSec = Math.ceil(
-      (record.windowExpiresAt.getTime() - now.getTime()) / 1000
-    );
-    return {
-      allowed: false,
-      retryAfterSec,
-      message: "1 ghante mein maximum 5 OTP limit poori ho chuki hai.",
-    };
-  }
-
-  record.count += 1;
-  record.lastSentAt = now;
-  await record.save();
-  return { allowed: true };
-};
-
-const issueEmailOtp = async (identifier: string): Promise<string> => {
-  await Otp.updateMany(
-    { identifier, channel: "email", used: false },
-    { used: true }
-  );
-
-  const otp = crypto.randomInt(1000, 10000).toString();
-  await Otp.create({
-    identifier,
-    channel: "email",
-    otpHash: hashOtp(otp),
-    attempts: 0,
-    used: false,
-    expiresAt: new Date(Date.now() + OTP_EXPIRY_MS),
-  });
-  return otp;
-};
-
-const verifyStoredEmailOtp = async (
-  identifier: string,
-  otp: string
-): Promise<{ ok: true } | { ok: false; status: number; message: string }> => {
-  const record = await Otp.findOne({
-    identifier,
-    channel: "email",
-    used: false,
-  }).sort({ createdAt: -1 });
-
-  if (!record || record.expiresAt.getTime() < Date.now()) {
-    return {
-      ok: false,
-      status: 400,
-      message: "OTP expire ho chuka hai ya invalid hai.",
-    };
-  }
-
-  if (record.attempts >= MAX_VERIFY_ATTEMPTS) {
-    record.used = true;
-    await record.save();
-    return {
-      ok: false,
-      status: 429,
-      message: "3 galat attempts ho chuke hain. Naya OTP maangein.",
-    };
-  }
-
-  const isMatch = verifyOtpHash(otp.trim(), record.otpHash);
-  if (!isMatch) {
-    record.attempts += 1;
-    if (record.attempts >= MAX_VERIFY_ATTEMPTS) {
-      record.used = true;
-    }
-    await record.save();
-
-    const remaining = MAX_VERIFY_ATTEMPTS - record.attempts;
-    return {
-      ok: false,
-      status: 400,
-      message:
-        remaining > 0
-          ? `Galat OTP. ${remaining} attempt bache hain.`
-          : "3 galat attempts ho chuke hain. Naya OTP maangein.",
-    };
-  }
-
-  record.used = true;
-  await record.save();
-  return { ok: true };
-};
 
 // 1. Google Login (existing users only)
 export const googleLogin = async (
@@ -175,7 +47,7 @@ export const googleLogin = async (
     }
 
     const user = await User.findOne({
-      email: decoded.email.toLowerCase().trim(),
+      email: normalizeEmail(decoded.email),
     }).select("-password");
 
     if (!user) {
@@ -186,8 +58,8 @@ export const googleLogin = async (
     const token = genToken(user._id);
     res.cookie("token", token, getCookieOptions());
     res.status(200).json(user);
-  } catch (error: unknown) {
-    console.error("Google login error:", error);
+  } catch {
+    console.error("Google login error: token verification failed");
     res.status(401).json({ message: "Google token verification failed" });
   }
 };
@@ -198,7 +70,8 @@ export const sendEmailLoginOtp = async (
   res: Response
 ): Promise<void> => {
   try {
-    const email = (req.body as { email?: string }).email?.toLowerCase().trim();
+    const rawEmail = (req.body as { email?: string }).email;
+    const email = rawEmail ? normalizeEmail(rawEmail) : "";
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       res.status(400).json({ message: "Valid email enter karein" });
       return;
@@ -210,8 +83,11 @@ export const sendEmailLoginOtp = async (
       return;
     }
 
-    const rate = await checkAndUpdateRateLimit(`email:${email}`);
+    const rate = await checkAndConsumeOtpRateLimit(email);
     if (!rate.allowed) {
+      if (rate.retryAfterSec) {
+        res.setHeader("Retry-After", String(rate.retryAfterSec));
+      }
       res.status(429).json({
         message: rate.message,
         retryAfterSec: rate.retryAfterSec,
@@ -219,14 +95,29 @@ export const sendEmailLoginOtp = async (
       return;
     }
 
-    const otp = await issueEmailOtp(email);
-    await sendLoginOtpEmail(email, otp);
+    const otp = generateSixDigitOtp();
+    await storeEmailOtp(email, otp);
+
+    try {
+      await sendLoginOtpEmail(email, otp);
+    } catch {
+      await deleteEmailOtp(email);
+      console.error("Email delivery failed while sending login OTP");
+      res.status(500).json({ message: "Email OTP bhejne mein error aaya" });
+      return;
+    }
 
     res
       .status(200)
-      .json({ message: "4-digit OTP email par bhej diya gaya hai." });
+      .json({ message: "6-digit OTP email par bhej diya gaya hai." });
   } catch (error: unknown) {
-    console.error("Send email OTP error:", error);
+    if (error instanceof RedisUnavailableError) {
+      res.status(503).json({
+        message: "OTP service temporarily unavailable. Please try again shortly.",
+      });
+      return;
+    }
+    console.error("Send email OTP failed with internal error");
     res.status(500).json({ message: "Email OTP bhejne mein error aaya" });
   }
 };
@@ -241,9 +132,9 @@ export const verifyEmailLoginOtp = async (
       email?: string;
       otp?: string;
     };
-    const email = rawEmail?.toLowerCase().trim();
-    if (!email || !otp || !/^\d{4}$/.test(otp.trim())) {
-      res.status(400).json({ message: "Email aur 4-digit OTP required hai" });
+    const email = rawEmail ? normalizeEmail(rawEmail) : "";
+    if (!email || !otp || !/^\d{6}$/.test(otp.trim())) {
+      res.status(400).json({ message: "Email aur 6-digit OTP required hai" });
       return;
     }
 
@@ -263,7 +154,13 @@ export const verifyEmailLoginOtp = async (
     res.cookie("token", token, getCookieOptions());
     res.status(200).json(user);
   } catch (error: unknown) {
-    console.error("Verify email OTP error:", error);
+    if (error instanceof RedisUnavailableError) {
+      res.status(503).json({
+        message: "OTP service temporarily unavailable. Please try again shortly.",
+      });
+      return;
+    }
+    console.error("Verify email OTP failed with internal error");
     res.status(500).json({ message: "OTP verify karne mein error aaya" });
   }
 };

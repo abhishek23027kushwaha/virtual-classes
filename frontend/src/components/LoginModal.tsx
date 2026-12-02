@@ -23,7 +23,14 @@ interface LoginModalProps {
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [email, setEmail] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [otpDigits, setOtpDigits] = useState<string[]>(["", "", "", ""]);
+  const [otpDigits, setOtpDigits] = useState<string[]>([
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+  ]);
   const [timer, setTimer] = useState(0);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -61,7 +68,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
 
   const handleSuccessClose = () => {
     setOtpSent(false);
-    setOtpDigits(["", "", "", ""]);
+    setOtpDigits(["", "", "", "", "", ""]);
     setTimer(0);
     setErrorMsg("");
     setInfoMsg("");
@@ -111,7 +118,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
       );
 
       setOtpSent(true);
-      setOtpDigits(["", "", "", ""]);
+      setOtpDigits(["", "", "", "", "", ""]);
       setTimer(60);
       setInfoMsg(res.data.message);
       toast.success(res.data.message);
@@ -128,8 +135,8 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     const otp = otpDigits.join("");
-    if (otp.length !== 4) {
-      setErrorMsg("4-digit OTP poora daalein.");
+    if (otp.length !== 6) {
+      setErrorMsg("6-digit OTP poora daalein.");
       return;
     }
 
@@ -270,7 +277,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
             ) : (
               <form onSubmit={handleVerifyOtp} className="space-y-5">
                 <p className="text-xs text-gray-400 text-center">
-                  Enter the 4-digit OTP sent to{" "}
+                  Enter the 6-digit OTP sent to{" "}
                   <span className="text-white font-medium">{email}</span>
                 </p>
 
@@ -297,7 +304,7 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose }) => {
                     type="button"
                     onClick={() => {
                       setOtpSent(false);
-                      setOtpDigits(["", "", "", ""]);
+                      setOtpDigits(["", "", "", "", "", ""]);
                       setErrorMsg("");
                       setInfoMsg("");
                     }}
